@@ -311,6 +311,13 @@ struct ContentView: View {
     // MARK: main split
 
     private var main: some View {
+        GeometryReader { geo in
+            mainContent
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+        }
+    }
+
+    private var mainContent: some View {
         NavigationSplitView {
             sidebar
         } detail: {
@@ -325,11 +332,11 @@ struct ContentView: View {
                     // header buttons (Include protected / Delete all / …) into
                     // slivers at the 820pt window floor. macOS-only — an iPhone
                     // detail must stay free to size to a narrow screen.
-                    .frame(minWidth: detailMinWidth, maxWidth: .infinity)
-                    .safeAreaInset(edge: .top) { scopeBar }
-                    .safeAreaInset(edge: .top) { staleRestoreBar }
-                    .safeAreaInset(edge: .top) { degradedProtectionBar }
-                    .safeAreaInset(edge: .top) { commitNoticeBar }
+                    .frame(minWidth: detailMinWidth, maxWidth: .infinity, maxHeight: .infinity)
+                    .stackedAbove { scopeBar }
+                    .stackedAbove { staleRestoreBar }
+                    .stackedAbove { degradedProtectionBar }
+                    .stackedAbove { commitNoticeBar }
                     // W1.5: pane focus reads as dimming, not a coloured frame.
                     // Sidebar-focused ⇒ content dims slightly; toolbar (a
                     // sibling, set via .toolbar{} below) is untouched.
@@ -356,7 +363,7 @@ struct ContentView: View {
         .disabled(folderModel.isBusy)
         // Menu-bar bridge: publishes the primary actions + their enablement to
         // SnapsiftMenuCommands. The ⌘-shortcuts live on the menu items only.
-        .safeAreaInset(edge: .bottom) { statusBar }
+        .stackedBelow { statusBar }
         // W1.5: statusBar publishes its own height (StatusBarHeightKey); the
         // help panel's safeAreaInset above reads it back via `statusBarHeight`.
         .onPreferenceChange(StatusBarHeightKey.self) { h in
