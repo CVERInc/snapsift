@@ -19,20 +19,20 @@ struct DeletionHistoryView: View {
     let t: L10n
     let onClose: () -> Void
 
-    @State private var sessions: [DeletionSession] = []
+    @ViewState private var sessions: [DeletionSession] = []
     /// The seven technical reason names are OFF by default: this panel answers
     /// "when, how many, how long can I still get them back", and an audit trail
     /// sitting on top of that answer reads as an engineer's tool. They are still
     /// one click away in the ⋯ menu — demoted, not removed.
-    @State private var showReasons = false
-    @State private var exporting = false
+    @ViewState private var showReasons = false
+    @ViewState private var exporting = false
     // Built once on demand (not on every body render) so the O(history) export
     // string isn't rebuilt when the sheet merely re-renders.
-    @State private var exportDoc: PlainTextDocument?
+    @ViewState private var exportDoc: PlainTextDocument?
     // The export is a user-initiated write: a silent failure (full disk, denied
     // volume) is indistinguishable from success, so surface both outcomes.
-    @State private var exportError: String?
-    @State private var exportSaved = false
+    @ViewState private var exportError: String?
+    @ViewState private var exportSaved = false
 
     // Follows the in-app language override, not the system locale — otherwise a
     // system-en / app-zh-TW user gets English-format dates inside Chinese rows.

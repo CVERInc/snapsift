@@ -32,8 +32,8 @@ struct AssetThumbnail: View {
     /// box is exactly covered with no letterbox.
     var fill: Bool = false
 
-    @State private var image: PlatformImage?
-    @State private var failed = false
+    @ViewState private var image: PlatformImage?
+    @ViewState private var failed = false
 
     /// Normalised quarter-turns 0…3.
     private var turns: Int { ((quarterTurns % 4) + 4) % 4 }
@@ -112,13 +112,13 @@ struct BigPreview: View {
     var quarterTurns: Int = 0
     let onClose: () -> Void
 
-    @State private var image: PlatformImage?
-    @State private var failed = false
-    @State private var pct: Double = 0
-    @State private var zoom: CGFloat = 1
-    @State private var lastZoom: CGFloat = 1
-    @State private var pan: CGSize = .zero
-    @State private var lastPan: CGSize = .zero
+    @ViewState private var image: PlatformImage?
+    @ViewState private var failed = false
+    @ViewState private var pct: Double = 0
+    @ViewState private var zoom: CGFloat = 1
+    @ViewState private var lastZoom: CGFloat = 1
+    @ViewState private var pan: CGSize = .zero
+    @ViewState private var lastPan: CGSize = .zero
 
     var body: some View {
         ZStack {

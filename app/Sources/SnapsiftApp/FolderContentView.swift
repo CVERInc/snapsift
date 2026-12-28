@@ -7,11 +7,11 @@ struct FolderContentView: View {
     @ObservedObject var model: FolderLibraryModel
     let t: L10n
     let requestScan: () -> Void
-    @State private var contentWidth: CGFloat = 0
-    @State private var removeTarget: UUID?
-    @State private var showDiscard = false
-    @State private var forceTarget: String?
-    @State private var hint: String?
+    @ViewState private var contentWidth: CGFloat = 0
+    @ViewState private var removeTarget: UUID?
+    @ViewState private var showDiscard = false
+    @ViewState private var forceTarget: String?
+    @ViewState private var hint: String?
     @FocusState private var gridFocused: Bool
 
     private var selectedGroup: ReviewGroup? { model.groups.first { $0.id == model.selection } }

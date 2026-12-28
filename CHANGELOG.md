@@ -83,6 +83,9 @@ reserved for the first signed and notarized build.
   Motion turns the fades into cuts. Apple Photos Mode only.
 
 ### Fixed
+- **Building with only the Command Line Tools on macOS 27.** The macOS 27 SDK
+  declares `@State` as a macro whose plugin ships only with Xcode, so the app
+  target failed to compile. It now uses the property wrapper through an alias.
 - **Snapsift's albums now follow what the latest scan concluded about the photos
   it looked at.** Sorting used to only add: if you changed which copy to keep and
   sorted again, the old candidate stayed in "Exact Duplicates" next to the new

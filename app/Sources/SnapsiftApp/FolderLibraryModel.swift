@@ -170,7 +170,7 @@ private struct FolderThumbnail: View {
     let id: String
     let provider: FolderImageProvider?
     let box: CGSize
-    @State private var image: NSImage?
+    @ViewState private var image: NSImage?
 
     var body: some View {
         ZStack {

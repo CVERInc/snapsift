@@ -8,34 +8,34 @@ import Signet
 struct ContentView: View {
     @StateObject private var model = LibraryModel()
     @ObservedObject var folderModel: FolderLibraryModel
-    @State private var mode: ScanSource.Kind = .photos
-    @State private var photosInitialized = false
-    @State private var photosRestoring = false
-    @State private var confirmFolderScan = false
+    @ViewState private var mode: ScanSource.Kind = .photos
+    @ViewState private var photosInitialized = false
+    @ViewState private var photosRestoring = false
+    @ViewState private var confirmFolderScan = false
     // App-owned Sparkle updater, forwarded here so it can flow through the
     // existing menuBridge/SnapsiftActions bridge below (see Commands.swift).
     // Defaults to unavailable/no-op — set for real by SnapsiftApp on macOS.
     @Environment(\.snapsiftUpdateChecker) private var updateChecker
-    @State private var selection: ReviewGroup.ID?
-    @State private var categorySelection: CategoryBucket.ID?
-    @State private var deleting = false
-    @State private var deletingCount = 0          // photos in the in-flight commit (overlay copy)
-    @State private var focusedFrame: String?     // uuid of the focused grid cell
+    @ViewState private var selection: ReviewGroup.ID?
+    @ViewState private var categorySelection: CategoryBucket.ID?
+    @ViewState private var deleting = false
+    @ViewState private var deletingCount = 0          // photos in the in-flight commit (overlay copy)
+    @ViewState private var focusedFrame: String?     // uuid of the focused grid cell
     /// Content width GroupReview measured for its justified rows, reported back
     /// so the keyboard handler can walk the SAME geometry the gallery drew
     /// (SPEC §2: ↑/↓ move by row). 0 until the first layout pass.
-    @State private var galleryWidth: CGFloat = 0
+    @ViewState private var galleryWidth: CGFloat = 0
     /// Measured statusBar height (W1.5) so the "?" cheat sheet can reserve
     /// exactly that much room at its bottom instead of guessing a constant —
     /// the bar's height moves with locale (ja/zh-TW wrap differently) and
     /// Dynamic Type, so a fixed number would drift back out of sync.
-    @State private var statusBarHeight: CGFloat = 0
-    @State private var previewID: String?        // big-preview overlay (loupe)
-    @State private var loupeOpen = false          // true when loupe is showing
-    @State private var protectedHintFrame: String? // frame showing "protected — ⇧X" hint
-    @State private var showForceRejectAlert = false // ⇧X confirmation alert
-    @State private var forceRejectTarget: (groupID: ReviewGroup.ID, frameID: String)? = nil
-    @State private var showHelp = false
+    @ViewState private var statusBarHeight: CGFloat = 0
+    @ViewState private var previewID: String?        // big-preview overlay (loupe)
+    @ViewState private var loupeOpen = false          // true when loupe is showing
+    @ViewState private var protectedHintFrame: String? // frame showing "protected — ⇧X" hint
+    @ViewState private var showForceRejectAlert = false // ⇧X confirmation alert
+    @ViewState private var forceRejectTarget: (groupID: ReviewGroup.ID, frameID: String)? = nil
+    @ViewState private var showHelp = false
     @FocusState private var sidebarFocused: Bool
     @FocusState private var gridFocused: Bool
     /// The content pane is the active zone. Deliberately NOT `gridFocused`:
@@ -53,24 +53,24 @@ struct ContentView: View {
     @Environment(\.colorSchemeContrast) private var schemeContrast
     private var increaseContrast: Bool { schemeContrast == .increased }
     private var paneFade: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.15) }
-    @State private var banner: String?
+    @ViewState private var banner: String?
     // Only the most-recent banner's dismiss timer may clear it. Without this,
     // an earlier banner's 3.2s timer truncates whatever banner replaced it.
-    @State private var bannerGeneration = 0
-    @State private var writingAlbums = false
+    @ViewState private var bannerGeneration = 0
+    @ViewState private var writingAlbums = false
     @AppStorage("snapsift.language") private var langRaw = Language.detect().rawValue
     // FIX 2: persistent delete-failure alert
-    @State private var deleteErrorAlert = false
+    @ViewState private var deleteErrorAlert = false
     // A permission failure (access downgraded to Selected Photos) needs the
     // Settings path; any other failure (XPC/transaction) left nothing deleted and
     // Settings is the wrong remedy — the alert branches on this.
-    @State private var deleteErrorIsPermission = false
+    @ViewState private var deleteErrorIsPermission = false
     // Album-write failure: persistent alert (same stance as delete failure —
     // a mutation of the user's library must never fail as a vanishing banner).
-    @State private var albumErrorMessage: String?
+    @ViewState private var albumErrorMessage: String?
     // Pass 2b: save-rotation state
-    @State private var saveRotationErrorAlert = false
-    @State private var savingRotation = false
+    @ViewState private var saveRotationErrorAlert = false
+    @ViewState private var savingRotation = false
     // Feature 1: pre-commit review sheet
     /// The pre-commit sheet's entire payload, built atomically in runDelete().
     /// Presented via .sheet(item:) — with isPresented + separate @State the
@@ -86,27 +86,27 @@ struct ContentView: View {
         /// Groups shown but NOT committed: their keeper is gone from the library.
         let withdrawnCount: Int
     }
-    @State private var preCommitPayload: PreCommitPayload?
+    @ViewState private var preCommitPayload: PreCommitPayload?
     // Feature 4: deletion history sheet
-    @State private var showHistorySheet = false
+    @ViewState private var showHistorySheet = false
     // FIX 3 (safety hardening): stale-asset warning alert state.
     // Populated when some IDs can no longer be resolved at delete time.
-    @State private var staleAlertData: (staleCount: Int, foundCount: Int)?
+    @ViewState private var staleAlertData: (staleCount: Int, foundCount: Int)?
     // Continuation used to return the user's choice from the stale-asset alert
     // back to the async performDelete() that's waiting on it.
-    @State private var staleAlertContinuation: CheckedContinuation<Bool, Never>?
+    @ViewState private var staleAlertContinuation: CheckedContinuation<Bool, Never>?
     // Dead-focus rescue (see installFocusRescue): local keyDown monitor token.
-    @State private var keyMonitor: Any?
+    @ViewState private var keyMonitor: Any?
     // Rescan guard: a new scan discards every pending mark, so when the user
     // has un-committed decisions the requested kind parks here while a
     // confirmation dialog asks first.
-    @State private var confirmScanKind: LibraryModel.ScanKind?
+    @ViewState private var confirmScanKind: LibraryModel.ScanKind?
     // Post-commit held-back report (protected/burst/undetermined/audit) — a
     // persistent bar, not a 3.2s toast: it explains marks that just "vanished".
-    @State private var commitNotice: String?
+    @ViewState private var commitNotice: String?
     /// The degraded-protection bar was dismissed for this scan (the per-scan
     /// states re-raise it; the one-shot ones clear themselves).
-    @State private var degradedProtectionDismissed = false
+    @ViewState private var degradedProtectionDismissed = false
 
     private var language: Language { Language(rawValue: langRaw) ?? .en }
     private var t: L10n { L10n(language) }
@@ -2107,18 +2107,18 @@ struct GroupReview<Model: GroupReviewModel>: View {
     private var offersPreview: Bool { !model.isFolderReview }
 
     // FIX C: confirmation alert state for including protected frames in deletion.
-    @State private var showDeleteProtectedAlert = false
+    @ViewState private var showDeleteProtectedAlert = false
 
     /// The focused card whose control buttons have been on screen for longer
     /// than a double-click takes. Until then they are drawn but inert (Core
     /// `cardControlsHittable`): the click that focused the card is what made
     /// them appear, and the second click of a double-click must reach the
     /// card (preview), not a "cross out" button that slid in under it.
-    @State private var armedFrame: String?
+    @ViewState private var armedFrame: String?
     /// The card under the pointer, and the one whose hover-shown controls have
     /// been on screen for a double-click interval (same rule as `armedFrame`).
-    @State private var hoveredFrame: String?
-    @State private var hoverArmedFrame: String?
+    @ViewState private var hoveredFrame: String?
+    @ViewState private var hoverArmedFrame: String?
     private static var doubleClickInterval: TimeInterval {
         #if os(macOS)
         return NSEvent.doubleClickInterval
@@ -2833,7 +2833,7 @@ struct LoupeOverlay: View {
     #if os(iOS)
     // Transient "protected — won't be deleted" hint after a blocked swipe-up.
     // On touch there's no ⇧X, so a silent no-op would read as a broken gesture.
-    @State private var protectedHintVisible = false
+    @ViewState private var protectedHintVisible = false
     #endif
 
     private var currentIndex: Int {

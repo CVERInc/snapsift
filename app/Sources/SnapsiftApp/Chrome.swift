@@ -29,7 +29,7 @@ struct PressableCard: ButtonStyle {
     }
     private struct StyledLabel: View {
         let configuration: Configuration
-        @State private var hovering = false
+        @ViewState private var hovering = false
         var body: some View {
             configuration.label
                 .scaleEffect(configuration.isPressed ? 0.96 : (hovering ? 1.02 : 1))
@@ -46,7 +46,7 @@ struct PressableCard: ButtonStyle {
 /// Exposes hover state to stateless row/card builder functions.
 struct Hovering<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
-    @State private var hovering = false
+    @ViewState private var hovering = false
     var body: some View {
         content(hovering)
             .onHover { hovering = $0 }
@@ -58,7 +58,7 @@ struct Hovering<Content: View>: View {
 /// The pixels stay untouched (no tint, no opacity) — color truth is sacred
 /// on the review grid; feedback lives on the chrome only.
 struct CardHover: ViewModifier {
-    @State private var hovering = false
+    @ViewState private var hovering = false
     func body(content: Content) -> some View {
         content
             .overlay(
