@@ -97,7 +97,7 @@ struct SnapsiftApp: App {
                     checkAvailable: updaterState.canCheckForUpdates,
                     check: { updaterController.updater.checkForUpdates() }))
         }
-        .windowResizability(.contentSize)   // macOS-only modifier
+        .windowResizability(.contentMinSize)   // macOS-only modifier
         .commands {
             SnapsiftMenuCommands()
             SnapsiftUpdateCommands()

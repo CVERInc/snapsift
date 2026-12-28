@@ -105,6 +105,9 @@ reserved for the first signed and notarized build.
 - `K` and `1–9` ignore a photo that is not in the group.
 - `D` no longer leaves the "include protected" override switched on with no
   protected photo marked.
+- **Empty review pane on macOS 27.** The layout could grow past the window, which
+  hid the group header, photos and status bar. The split view is now pinned to
+  the window size and its bars are ordinary stack siblings.
 
 ## [0.10.0] — 2026-09-18
 
