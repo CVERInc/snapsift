@@ -64,7 +64,7 @@ struct PreCommitReviewSheet: View {
     let onConfirm: () -> Void
     let onCancel: () -> Void
 
-    @State private var noSurvivorAcknowledged = false
+    @ViewState private var noSurvivorAcknowledged = false
 
     private var confirmEnabled: Bool {
         noSurvivorCount == 0 || noSurvivorAcknowledged

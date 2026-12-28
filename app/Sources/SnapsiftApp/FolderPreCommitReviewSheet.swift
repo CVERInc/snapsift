@@ -9,7 +9,7 @@ struct FolderPreCommitReviewSheet: View {
     let t: L10n
     let onConfirm: () -> Void
     let onCancel: () -> Void
-    @State private var noSurvivorAcknowledged = false
+    @ViewState private var noSurvivorAcknowledged = false
 
     var body: some View {
         VStack(spacing: 0) {
